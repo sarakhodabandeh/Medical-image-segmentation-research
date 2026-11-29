@@ -9,15 +9,16 @@ authors:
 repository-code: "https://github.com/sarakhodabandeh/Medical-image-segmentation-research"
 license: MIT
 abstract: >-
-  Code for a paired evaluation of image-level and patient-level data splitting for breast
-  ultrasound lesion segmentation and false-positive predictions on normal images, using a
-  U-Net and the BUS-UCLM dataset.
+  Code, split files and results for a paired, patient-grouped 5-fold cross-validation study of
+  image-level versus patient-level data splitting for breast ultrasound lesion segmentation and
+  false-positive predictions on normal images, using a U-Net and the BUS-UCLM dataset.
 keywords:
   - breast ultrasound
   - medical image segmentation
   - U-Net
   - data leakage
   - patient-level data splitting
-version: 1.0.1
-date-released: 2026-11-20
-doi: 10.5281/zenodo.24394781
+  - cross-validation
+version: 2.0.0
+date-released: 2026-11-29
+doi: 10.5281/zenodo.24649677

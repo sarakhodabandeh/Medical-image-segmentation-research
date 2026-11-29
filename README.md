@@ -5,18 +5,25 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24394780.svg)](https://doi.org/10.5281/zenodo.24394780)
 
-Code for the paired study *Effect of Patient-Level versus Image-Level Data Splitting on Breast
-Ultrasound Lesion Segmentation and Normal-Image False Positives: A Paired Evaluation on the BUS-UCLM
-Dataset* (manuscript in preparation).
+Code for the paired study *Image-Level Data Splitting Inflates Lesion Segmentation Accuracy and
+Hides False Positives on Normal Images: A Paired Cross-Validation Study in Breast Ultrasound*
+(manuscript in preparation).
 
 The study trains a U-Net on the BUS-UCLM breast ultrasound dataset with two ways of splitting the
-data, by image and by patient, using five paired splits whose validation and test images are
-identical. It compares lesion overlap (Dice, IoU, pixel recall) and false-positive predictions on
-normal images. In these experiments the splitting strategy had no consistent effect on lesion
-overlap, but patient-level splitting was associated with more false positives on normal images;
-the numbers, uncertainty analyses and limitations are in the manuscript.
+data, by image and by patient, in a patient-grouped 5-fold paired design whose test images and
+training-set sizes are identical for both strategies (30 models: 5 folds x 2 strategies x 3
+training seeds). Image-level splitting raised lesion Dice from 0.581 to 0.661 and lowered
+false-positive predictions on normal images; the numbers, uncertainty analyses and limitations are
+in the manuscript. The design and how to reproduce it are in [Main study (v2)](#main-study-v2).
 
-## Study design
+An earlier, undertrained configuration (five seeded splits, 10 epochs, one run per split) is kept
+below as the **initial configuration (v1)**. The manuscript reports it only for comparison, because
+it hid the lesion effect.
+
+## Initial configuration (v1)
+
+The manuscript reports this configuration for comparison only (archived as v1.0.0).
+
 
 - **Data:** BUS-UCLM after quality control: 670 image-mask pairs from 37 patients (170 benign,
   90 malignant, 410 normal). 13 pairs with mismatched image and mask sizes are excluded.
@@ -68,7 +75,7 @@ license, and put the zip file, unextracted, at
 `data/raw/BUS-UCLM Breast ultrasound lesion segmentation dataset.zip`. The layout of `data/` and the
 meaning of each CSV are described in [`data/README.md`](data/README.md).
 
-## Reproducing the paper
+## Reproducing the initial configuration (v1)
 
 Run everything with one command (training takes several hours on a single GPU; runs whose
 `best_model.pt` already exists are skipped):
@@ -111,10 +118,11 @@ Warning: `scripts/splits/create_paired_splits.py` and `scripts/splits/create_mas
 overwrite the committed split files that the results depend on. They are not part of the pipeline;
 do not rerun them unless you intend to replace the splits.
 
-## v2 experiments (in progress)
+## Main study (v2)
 
-A revised design that addresses the limitations of the v1 runs. It is pre-specified in
-[`docs/analysis_plan_v2.md`](docs/analysis_plan_v2.md) and does not change any v1 file.
+The design reported in the manuscript. It addresses the limitations of the v1 runs, was
+pre-specified in [`docs/analysis_plan_v2.md`](docs/analysis_plan_v2.md) before training, and does
+not change any v1 file.
 
 - **Splits:** patient-grouped 5-fold paired design in `data/processed/kfold_splits/`
   (`scripts/splits/create_kfold_paired_splits.py`). Every patient is tested in exactly one fold;
@@ -146,7 +154,7 @@ example figure, which needs the checkpoints.
 Medical-image-segmentation-research/
 ├── .github/workflows/tests.yml     continuous integration (ruff and pytest)
 ├── configs/
-│   ├── paper_unet.yaml             settings used for the paper
+│   ├── paper_unet.yaml             settings of the initial configuration (v1)
 │   ├── v2_unet.yaml                settings of the v2 experiments
 │   └── exploratory/unet.yaml       configuration of the earlier exploratory runs
 ├── data/
@@ -158,7 +166,7 @@ Medical-image-segmentation-research/
 │       ├── paired_splits/               the ten split files, manifest and audit reports
 │       ├── kfold_splits/                v2 patient-grouped 5-fold paired splits
 │       └── exploratory/                 earlier splits, not used in the paper
-├── results/                        committed result tables of the paper (checkpoints are not committed)
+├── results/                        committed results; v2 in results/v2/ (checkpoints are not committed)
 │   ├── paired_full_{image|patient}_{seed}/   training logs
 │   ├── test_evaluation/ and test_evaluation_valid_region/
 │   ├── sensitivity_analysis/, patient_bootstrap/, leave_one_patient_out/
@@ -177,7 +185,7 @@ Medical-image-segmentation-research/
 │   ├── models/                     U-Net and Attention U-Net
 │   └── utils/                      project paths
 ├── tests/                          pytest tests
-├── run_paper.py                    runs the whole pipeline
+├── run_paper.py                    runs the v1 pipeline
 ├── run_v2.py                       runs the v2 pipeline
 ├── docs/analysis_plan_v2.md        pre-specified v2 analysis plan
 ├── pyproject.toml, requirements.txt, requirements-dev.txt, .pre-commit-config.yaml
@@ -199,19 +207,20 @@ The same checks run on every push through GitHub Actions.
 
 ## Limitations of the experiments
 
-- Each strategy was trained once per seed for at most 10 epochs without data augmentation. The
-  early-stopping patience (10 epochs) equals the epoch limit, so it never triggers, and the best
-  checkpoint was the last epoch for three of the ten models. Mixed precision is used without gradient
-  scaling. Absolute performance is therefore modest and should be read as a comparison between
-  splitting strategies, not as a tuned segmentation result.
-- The five test sets share patients (30 patient-seed observations from 21 unique patients), so they
-  are not independent cohorts.
-- One dataset and one architecture were studied. See the manuscript for the full discussion.
+- Main study (v2): one dataset (37 patients), one architecture and one loss configuration; the
+  image-level condition leaks half of each test patient's images, other leakage levels were not
+  studied; three training seeds per condition; the false-positive differences depend on the
+  threshold. See the manuscript for the full discussion.
+- Initial configuration (v1): each strategy was trained once per seed for at most 10 epochs without
+  augmentation (the early-stopping patience equalled the epoch limit), mixed precision ran without
+  gradient scaling, and the five test sets share patients. Its results should not be used on their
+  own.
 
 ## Data and citation
 
 Archived code, all versions: https://doi.org/10.5281/zenodo.24394780. The version used for the
-manuscript is v1.0.0: https://doi.org/10.5281/zenodo.24394781
+manuscript is v2.0.0: https://doi.org/10.5281/zenodo.24649677. The initial configuration (v1) is
+archived as v1.0.0: https://doi.org/10.5281/zenodo.24394781
 
 Raw data are not redistributed. If you use this code, please cite the manuscript once available (GitHub also shows a "Cite this
 repository" button, generated from `CITATION.cff`) and the dataset paper:

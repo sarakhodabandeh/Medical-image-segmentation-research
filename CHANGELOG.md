@@ -4,7 +4,17 @@ All notable changes to this repository are listed here. The experiments and resu
 manuscript were not changed by any of these edits: the evaluation and statistics scripts were rerun
 after the refactoring and reproduced the committed result files exactly.
 
-## [Unreleased] - v2 experiments
+## [Unreleased]
+
+### Changed
+- README describes the v2 design as the main study of the manuscript and the v1 runs as the
+  initial configuration; limitations and citation updated.
+- Version metadata (`pyproject.toml`, `CITATION.cff`) set to 2.0.0 with the Zenodo DOI
+  10.5281/zenodo.24649677.
+
+## [2.0.0] - 2026-11-29
+
+Archived on Zenodo: https://doi.org/10.5281/zenodo.24649677
 
 Nothing in this section changes the v1 paper runs: every new training option is off in
 `configs/paper_unet.yaml`.
